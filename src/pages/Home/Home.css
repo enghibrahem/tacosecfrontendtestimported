@@ -35,6 +35,17 @@
   cursor: pointer;
 }
 
+.test-button {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: var(--border-radius);
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
 .add-button:hover {
   background: linear-gradient(45deg, var(--primary-color), #3B7FC2);
   box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
@@ -161,4 +172,75 @@
 
 .tab-content {
   animation: fadeIn 0.3s ease-out;
+}
+
+.data-item {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.data-item.expanded {
+  margin: 1rem 0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.item-main {
+  transition: all 0.3s ease;
+}
+
+.data-item.expanded .item-main {
+  padding-bottom: 1rem;
+}
+
+.item-hidden-content {
+  animation: slideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  padding-top: 1rem;
+}
+
+.hidden-content-inner {
+  animation: fadeIn 0.3s 0.1s ease-out forwards;
+  opacity: 0;
+}
+
+.password-field {
+  font-family: monospace;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  margin: 0.5rem 0;
+  display: inline-block;
+}
+
+.copy-button {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.copy-button:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+@keyframes slideDown {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 200px;
+    opacity: 1;
+  }
+}
+
+.data-item.expanded::before {
+  opacity: 1;
+  width: 4px;
+  background: var(--primary-color);
 }

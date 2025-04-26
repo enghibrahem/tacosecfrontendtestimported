@@ -8,6 +8,7 @@ interface DataItem {
   id: number;
   title: string;
   status: string;
+  expanded?: boolean;
 }
 
 
@@ -32,18 +33,29 @@ const Home: React.FC = () => {
     navigate("/add");
   };
 
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+
+  const toggleItem = (id: number) => {
+    setExpandedId(expandedId === id ? null : id);
+  };
+
   return (
     <div className="home-container">
+      <div className="test">
+              {/* ========= For Test ========== */}
+      <button className="add-button" onClick={() => navigate("/encyptyingg")}>
+      For Encyptying Test
+        </button>
+      {/* ========= For Test ========== */}
+      </div>
+
       <div className="top-bar">
         <button className="add-button" onClick={handleAddClick}>
           + Add
         </button>
+        
       </div>
-      {/* ========= For Test ========== */}
-      <button className="add-button" onClick={() => navigate("/encyptyingg")}>
-      go to encyptying
-        </button>
-      {/* ========= For Test ========== */}
+      
 
       <div className="tabs-row">
         <button
@@ -63,15 +75,37 @@ const Home: React.FC = () => {
       <div className="tab-content">
         {activeTab === "mydata" && (
           <div className="data-list">
-            {myDataList.map((item) => (
-              <div key={item.id} className="data-item">
+          {(activeTab === "mydata" ? myDataList : sharedDataList).map((item) => (
+            <div 
+              key={item.id} 
+              className={`data-item ${expandedId === item.id ? 'expanded' : ''}`}
+              onClick={() => toggleItem(item.id)}
+            >
+              <div className="item-main">
                 <p className="item-title">{item.title}</p>
                 <p className="item-status" data-status={item.status}>
                   {item.status}
                 </p>
               </div>
-            ))}
-          </div>
+              {expandedId === item.id && (
+                <div className="item-hidden-content">
+                  <div className="hidden-content-inner">
+                    <label>Password:</label>
+                    <div className="password-field">••••••••</div>
+                    <button 
+                      className="copy-button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                      }}
+                    >
+                      Copy
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
         )}
 
         {activeTab === "shared" && (
