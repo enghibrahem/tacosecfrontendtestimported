@@ -34,7 +34,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       Swal.fire({
         icon: "error",
         title: "Error",
-        text: error!,
+        text: err instanceof Error ? err.message : 'An error occurred',
       });    }
   };
 
