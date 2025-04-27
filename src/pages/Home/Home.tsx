@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./Home.css";
 import { useWallet } from "../../wallet/walletContext";
 import { useUser } from "../../context/UserContext";
+import { FiEdit, FiUser, FiX } from "react-icons/fi";
 
 interface DataItem {
   id: number;
@@ -38,6 +39,7 @@ const Home: React.FC = () => {
   const toggleItem = (id: number) => {
     setExpandedId(expandedId === id ? null : id);
   };
+  
 
   return (
     <div className="home-container">
@@ -92,6 +94,7 @@ const Home: React.FC = () => {
                   <div className="hidden-content-inner">
                     <label>Password:</label>
                     <div className="password-field">••••••••</div>
+                    <div>
                     <button 
                       className="copy-button"
                       onClick={(e) => {
@@ -100,6 +103,35 @@ const Home: React.FC = () => {
                     >
                       Copy
                     </button>
+                    <button
+        className="edit-button"
+        onClick={(e) => {
+          e.stopPropagation();
+
+        }}
+      >
+        <FiEdit className="edit-icon" />
+        Edit
+      </button>
+      <div className="shared-section">
+  <h4 className="shared-title">Shared With:</h4>
+  <div className="shared-users">
+    {['John Doe', 'Jane Smith', 'Mike Johnson'].map((user, index) => (
+      <div className="shared-user" key={index}>
+        <FiUser className="user-icon" />
+        <span>{user}</span>
+        <FiX 
+          className="remove-icon" 
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+        />
+      </div>
+    ))}
+  </div>
+</div>
+                    </div>
+                    
                   </div>
                 </div>
               )}

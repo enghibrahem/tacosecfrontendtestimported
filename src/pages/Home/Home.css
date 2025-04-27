@@ -7,6 +7,10 @@
   overflow: hidden;
 }
 
+.test{
+  display: grid;
+}
+
 .home-container > * {
   position: relative;
   z-index: 1;
@@ -206,7 +210,7 @@
 .password-field {
   font-family: monospace;
   background: rgba(0, 0, 0, 0.05);
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 4rem;
   border-radius: 6px;
   margin: 0.5rem 0;
   display: inline-block;
@@ -243,4 +247,99 @@
   opacity: 1;
   width: 4px;
   background: var(--primary-color);
+}
+
+.button-group {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.edit-button {
+  background: var(--secondary-color);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+  margin-left: 7px;
+}
+
+.edit-icon {
+  font-size: 1rem;
+  transition: transform 0.2s ease;
+}
+
+.edit-button:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.edit-button:hover .edit-icon {
+  transform: scale(1.1);
+}
+
+.shared-section {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.shared-title {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.shared-title::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--secondary-color);
+  border-radius: 50%;
+}
+
+.shared-users {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.shared-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
+}
+
+.shared-user:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.user-icon {
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.remove-icon {
+  color: var(--danger);
+  margin-left: auto;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.remove-icon:hover {
+  background: rgba(255, 68, 66, 0.1);
+  transform: scale(1.1);
 }
