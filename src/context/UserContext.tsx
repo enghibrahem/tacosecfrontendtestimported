@@ -1,10 +1,11 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { initDataType } from '../types/types';
-import { signupUser } from '../apiService';
-import Swal from 'sweetalert2';
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { initDataType } from "../types/types";
+import { signupUser } from "../apiService";
+import Swal from "sweetalert2";
 
 interface UserContextType {
   userData: initDataType | null;
+  initDataRaw: string | null;
   error: string | null;
   signUserData: (initData: initDataType) => Promise<void>;
 }
@@ -14,6 +15,7 @@ const UserContext = createContext<UserContextType | null>(null);
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const [userData, setUserData] = useState<initDataType | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [initDataRaw, setInitDataRaw] = useState<string | null>(null);
 
   const signUserData = async () => {
     setError(null);
@@ -22,43 +24,47 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         setError("Telegram WebApp is not supported");
         return;
       }
-      
+
       const tg = window.Telegram.WebApp;
       tg.ready();
       tg.expand();
       const initData = tg.initData;
+      setInitDataRaw(initData);
       const response = await signupUser(initData);
       setUserData(response);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
+      setError(err instanceof Error ? err.message : "An error occurred");
       Swal.fire({
         icon: "error",
         title: "Error",
+<<<<<<< HEAD
         text: err instanceof Error ? err.message : 'An error occurred',
       });    }
+=======
+        text: err instanceof Error ? err.message : "An error occurred",
+      });
+    }
+>>>>>>> bb6a033940d6aafe2e0ef007085dab04e02a68b0
   };
 
   useEffect(() => {
     signUserData();
-  },[]);
+  }, []);
 
   const value = {
     userData,
+    initDataRaw,
     error,
     signUserData,
   };
 
-  return (
-    <UserContext.Provider value={value}>
-      {children}
-    </UserContext.Provider>
-  );
+  return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
 }
 
 export function useUser() {
   const context = useContext(UserContext);
   if (!context) {
-    throw new Error('useUser must be used within a UserProvider');
+    throw new Error("useUser must be used within a UserProvider");
   }
   return context;
-} 
+}

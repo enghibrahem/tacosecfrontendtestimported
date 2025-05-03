@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "./Home.css";
 import { useWallet } from "../../wallet/walletContext";
+<<<<<<< HEAD
 import { useUser } from "../../context/UserContext";
 import { FiEdit, FiUser, FiX } from "react-icons/fi";
 
@@ -12,26 +12,73 @@ interface DataItem {
   expanded?: boolean;
 }
 
+=======
+import { FiUser, FiX } from "react-icons/fi";
+import useHome from "../../hooks/useHome";
+import "./Home.css";
+import useTaco from "../../hooks/useTaco";
+import { fromHexString } from "@nucypher/shared";
+import { fromBytes } from "@nucypher/taco";
+>>>>>>> bb6a033940d6aafe2e0ef007085dab04e02a68b0
 
 const Home: React.FC = () => {
-  const { signer   } = useWallet();
-  console.log("this wallet for user", signer);
-
-  const myDataList: DataItem[] = [
-    { id: 1, title: "Facebook Pass", status: "Private" },
-    { id: 2, title: "Gmail Password", status: "Private" },
-  ];
-
-  const sharedDataList: DataItem[] = [
-    { id: 3, title: "ID", status: "Shared by Joe" },
-    { id: 4, title: "Netflix Login", status: "Shared by Amy" },
-  ];
-
-  const [activeTab, setActiveTab] = useState<string>("mydata");
+  const { data, activeTab, handleAddClick, handlesetActiveTabClick } = useHome();
+  const { signer, provider } = useWallet();
+  console.log("this is wallet" ,signer);
   const navigate = useNavigate();
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [decryptedMessages, setDecryptedMessages] = useState<Record<number, string>>({});
+  const [decrypting, setDecrypting] = useState(false);
 
-  const handleAddClick = (): void => {
-    navigate("/add");
+  const ritualId = process.env.REACT_APP_TACO_RITUAL_ID as unknown as number;
+  const domain = process.env.REACT_APP_TACO_DOMAIN as string;
+  const { isInit, decryptDataFromBytes } = useTaco({
+    domain,
+    provider,
+    ritualId,
+  });
+
+  if (!isInit || !provider) {
+    return <div>Loading...</div>;
+  }
+  const handleCopy = (text: string) => {
+    navigator.clipboard.writeText(text);
+    alert("Copied to clipboard!");
+  };
+
+  const handleEdit = (id: string) => {
+    navigate(`/edit/${id}`);
+  };
+
+  const toggleExpand = (index: number, value: string) => {
+    if (expandedIndex === index) {
+      setExpandedIndex(null);
+    } else {
+      setExpandedIndex(index);
+      if (!decryptedMessages[index]) {
+        decryptMessage(index, value);
+      }
+    }
+  };
+
+  const decryptMessage = async (index: number, encryptedText: string) => {
+    if (!encryptedText || !provider || !signer) return;
+    try {
+      setDecrypting(true);
+      console.log("Decrypting message...");
+      const decryptedBytes = await decryptDataFromBytes(
+        fromHexString(encryptedText),
+        signer
+      );
+      if (decryptedBytes) {
+        const decrypted = fromBytes(decryptedBytes);
+        setDecryptedMessages((prev) => ({ ...prev, [index]: decrypted }));
+      }
+    } catch (e) {
+      console.error("Error decrypting:", e);
+    } finally {
+      setDecrypting(false);
+    }
   };
 
   const [expandedId, setExpandedId] = useState<number | null>(null);
@@ -57,24 +104,28 @@ const Home: React.FC = () => {
         </button>
         
       </div>
+<<<<<<< HEAD
       
 
+=======
+>>>>>>> bb6a033940d6aafe2e0ef007085dab04e02a68b0
       <div className="tabs-row">
         <button
           className={`tab-button ${activeTab === "mydata" ? "active" : ""}`}
-          onClick={() => setActiveTab("mydata")}
+          onClick={() => handlesetActiveTabClick("mydata")}
         >
           My Data
         </button>
         <button
           className={`tab-button ${activeTab === "shared" ? "active" : ""}`}
-          onClick={() => setActiveTab("shared")}
+          onClick={() => handlesetActiveTabClick("shared")}
         >
           Shared With Me
         </button>
       </div>
 
       <div className="tab-content">
+<<<<<<< HEAD
         {activeTab === "mydata" && (
           <div className="data-list">
           {(activeTab === "mydata" ? myDataList : sharedDataList).map((item) => (
@@ -139,19 +190,92 @@ const Home: React.FC = () => {
           ))}
         </div>
         )}
-
-        {activeTab === "shared" && (
-          <div className="data-list">
-            {sharedDataList.map((item) => (
-              <div key={item.id} className="data-item">
-                <p className="item-title">{item.title}</p>
-                <p className="item-status" data-status={item.status}>
-                  {item.status}
+=======
+        <div className="data-list">
+          {data.length > 0 ? (
+            data.map((item, i) => (
+              <div
+                key={i}
+                className="data-item"
+                onClick={() => toggleExpand(i, item.value)}
+              >
+                <p className="item-title">{item.key}</p>
+                <p
+                  className="item-status"
+                  data-status={
+                    item.sharedWith.length > 0 ? "Shared" : "Private"
+                  }
+                >
+                  {item.sharedWith.length > 0 ? "Shared" : "Private"}
                 </p>
+                {expandedIndex === i && (
+                  <div className="expanded-box">
+                    <p className="password-text">
+                      Password:{" "}
+                      {decrypting ? (
+                        <span className="decrypting-animation">
+                          Decrypting
+                          <span className="dots">
+                            <span>.</span>
+                            <span>.</span>
+                            <span>.</span>
+                          </span>
+                        </span>
+                      ) : (
+                        decryptedMessages[i] || "Failed to decrypt"
+                      )}
+                    </p>
+>>>>>>> bb6a033940d6aafe2e0ef007085dab04e02a68b0
+
+                    <div className="button-group">
+                      <button
+                        className="copy-button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (decryptedMessages[i])
+                            handleCopy(decryptedMessages[i]);
+                        }}
+                      >
+                        Copy
+                      </button>
+                      <button
+                        className="edit-button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEdit(item.id);
+                        }}
+                      >
+                        Edit
+                      </button>
+                    </div>
+                    {item.sharedWith.length > 0 && (
+                      <div className="shared-section">
+                        {" "}
+                        <h4 className="shared-title">Shared With:</h4>
+                        <div className="shared-users">
+                          {item.sharedWith.map((user, index) => (
+                            <div className="shared-user" key={index}>
+                              <FiUser className="user-icon" />
+                              <span>{user}</span>
+                              <FiX
+                                className="remove-icon"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                }}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
-        )}
+            ))
+          ) : (
+            <p className="no-data-message">No data available.</p>
+          )}
+        </div>
       </div>
     </div>
   );
