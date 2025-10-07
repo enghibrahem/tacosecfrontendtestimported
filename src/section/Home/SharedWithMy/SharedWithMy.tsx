@@ -13,7 +13,31 @@ import { formatDate, recordUserAction } from "@/utils";
 import { useHome } from "@/context";
 import "@/components/SeedPhrase/SeedPhrase.css";
 
+import Pusher from "pusher-js";
+
+const pusher = new Pusher("56c60089535ebbaeeb5d", {
+  cluster: "eu",
+});
+  
 export default function SharedWithMy() {
+  useEffect(() => {
+    const channel = pusher.subscribe(`secret-68e4fa783954f3689963df55`);
+
+    
+    channel.bind("new-reply", (newMessage: unknown) => {
+      console.log(newMessage);
+    });
+
+
+   channel.bind("pusher:subscription_succeeded", () => {
+      console.log("✅ Subscribed successfully");
+    });
+  
+    channel.bind("pusher:subscription_error", (status: string) => {
+      console.error("❌ Subscription failed:", status);
+    });
+
+  },[])
   const { 
     decryptedChildMessages,
     decryptedMessages, 
