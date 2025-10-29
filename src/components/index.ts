@@ -1,3 +1,4 @@
+export { AdminLayout } from "@/components/AdminLayout";
 export { default as BottomNav } from "@/components/BottomNav/BottomNav";
 export { default as CustomPopup } from "@/components/CustomPopup/CustomPopup";
 export { DotsLoader } from "@/components/DotsLoader";

@@ -55,6 +55,14 @@ body {
   padding-bottom: 80px; /* space for fixed bottom nav */
 }
 
+/* Admin full-width override */
+.app-container.admin-fullwidth {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding-bottom: 0;
+}
+
 /* Global scrollbar styling */
 ::-webkit-scrollbar {
   width: 10px;

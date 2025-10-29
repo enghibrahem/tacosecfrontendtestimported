@@ -9,6 +9,11 @@ export default function BottomNav() {
   const navigate = useNavigate();
   const { runNavigationCheck } = useNavigationGuard();
 
+  // Hide bottom nav on admin routes
+  if (location.pathname.startsWith('/admin')) {
+    return null;
+  }
+
   const handleNavClick = (path: string) => {
     if (location.pathname === path) return;
 

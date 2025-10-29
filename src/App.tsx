@@ -1,11 +1,52 @@
 import { UserProvider, NavigationGuardProvider, HomeProvider } from "@/context";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import Tracker , { SanitizeLevel } from '@openreplay/tracker';
 import { WalletProvider } from "@/wallet/walletContext";
 import { BottomNav, Loading, AppErrorBoundary, PageErrorBoundary } from "@/components";
-import { Home, AddData, Settings } from "@/pages";
+import { Home, AddData, Settings, Admin } from "@/pages";
 import WalletSetup from "@/wallet/WalletSetup";
 import { useState, useEffect } from "react";
+
+const AppContainer: React.FC<{ isLoading: boolean }> = ({ isLoading }) => {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  return (
+    <div className={`app-container ${isAdminRoute ? 'admin-fullwidth' : ''}`}>
+      {isLoading && <Loading />}
+
+      {!isLoading && (
+        <>
+          <HomeProvider>
+            <Routes>
+              <Route path="/" element={
+                <PageErrorBoundary pageName="Home">
+                  <Home />
+                </PageErrorBoundary>
+              } />
+              <Route path="/add" element={
+                <PageErrorBoundary pageName="AddData">
+                  <AddData />
+                </PageErrorBoundary>
+              } />
+              <Route path="/settings" element={
+                <PageErrorBoundary pageName="Settings">
+                  <Settings />
+                </PageErrorBoundary>
+              } />
+              <Route path="/admin/*" element={
+                <PageErrorBoundary pageName="Admin">
+                  <Admin />
+                </PageErrorBoundary>
+              } />
+            </Routes>
+          </HomeProvider>
+          <BottomNav />
+        </>
+      )}
+    </div>
+  );
+};
 
 const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -45,36 +86,9 @@ const App: React.FC = () => {
       <UserProvider>
         <NavigationGuardProvider>
           <WalletProvider>
-            <WalletSetup />
             <Router>
-              <div className="app-container">
-                {isLoading && <Loading />}
-
-                {!isLoading && (
-                  <>
-                    <HomeProvider>
-                      <Routes>
-                        <Route path="/" element={
-                          <PageErrorBoundary pageName="Home">
-                            <Home />
-                          </PageErrorBoundary>
-                        } />
-                        <Route path="/add" element={
-                          <PageErrorBoundary pageName="AddData">
-                            <AddData />
-                          </PageErrorBoundary>
-                        } />
-                        <Route path="/settings" element={
-                          <PageErrorBoundary pageName="Settings">
-                            <Settings />
-                          </PageErrorBoundary>
-                        } />
-                      </Routes>
-                    </HomeProvider>
-                    <BottomNav />
-                  </>
-                )}
-              </div>
+              <WalletSetup />
+              <AppContainer isLoading={isLoading} />
             </Router>
           </WalletProvider>
         </NavigationGuardProvider>

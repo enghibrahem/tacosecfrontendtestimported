@@ -4,6 +4,7 @@ import { showInitialPrompt } from "@/components/Wallet/InitialPrompt";
 import { useEffect, useState } from "react";
 import { useWallet } from "./walletContext";
 import { useUser } from "@/context";
+import { useLocation } from "react-router-dom";
 
 export default function WalletSetup() {
   const {
@@ -27,6 +28,10 @@ export default function WalletSetup() {
   const [password, setPassword] = useState("");
   const [showResetFlow, setShowResetFlow] = useState(false);
   const { userData, isBrowser } = useUser();
+  const location = useLocation();
+
+  // Check if we're on an admin route
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
   const identifier = getIdentifier(isBrowser, address, addressweb, userData?.telegramId);
 
@@ -39,14 +44,14 @@ export default function WalletSetup() {
 
       
   useEffect(() => {
-    if (!hasWallet && (userData?.telegramId || isBrowser)) {
+    if (!hasWallet && (userData?.telegramId || isBrowser) && !isAdminRoute) {
       showInitialPrompt({
         onCreate: createWalletFlow,
         onImport: () => setShowImport(true),
         displayName,
       });
     }
-  }, [hasWallet, isBrowser, userData?.telegramId]);
+  }, [hasWallet, isBrowser, userData?.telegramId, isAdminRoute]);
 
   useEffect(() => {
     if (!identifier) return;
@@ -69,7 +74,7 @@ export default function WalletSetup() {
 
   useEffect(() => {
     const checkBackup = () => {
-      if (shouldShowBackup(identifier, hasWallet)) {
+      if (shouldShowBackup(identifier, hasWallet) && !isAdminRoute) {
         setShowBackup(true);
       } else {
         setShowBackup(false);
@@ -83,7 +88,7 @@ export default function WalletSetup() {
     window.removeEventListener("focus", checkBackup);
     window.removeEventListener("wallet-imported", checkBackup); 
   };
-  }, [identifier, hasWallet]);
+  }, [identifier, hasWallet, isAdminRoute]);
 
   useEffect(() => {
     if (showBackup && decryptedPassword && !mnemonic) {
